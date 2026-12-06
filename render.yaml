@@ -35,11 +35,11 @@ services:
         value: https://logistica-tracking.onrender.com
       - key: VITE_DESPACHO_URL
         value: https://logistica-despacho.onrender.com
-      # Identidade (Equipe 1). O client_id precisa aceitar
-      # https://logistica-front.onrender.com/oauth/callback como redirect_uri (veja o README).
+      # Identidade (Equipe 1). O delivery-app já aceita
+      # https://logistica-front.onrender.com/oauth/callback e libera CORS dessa origem.
       - key: VITE_IDENTIDADE_AUTH_URL
         value: https://identidade-auth-staging.onrender.com
       - key: VITE_IDENTIDADE_CLIENT_ID
         value: delivery-app
       - key: VITE_IDENTIDADE_CADASTRO_URL
-        value: https://front-delivery-identidade.pages.dev
+        value: https://front-delivery-identidade.pages.dev/cadastro

@@ -26,7 +26,7 @@ export function lerConfig(env: Ambiente): Config {
     despachoUrl: semBarraNoFim(texto(env.VITE_DESPACHO_URL, '/api/despacho')),
     authUrl: semBarraNoFim(texto(env.VITE_IDENTIDADE_AUTH_URL, 'https://identidade-auth-staging.onrender.com')),
     clientId: texto(env.VITE_IDENTIDADE_CLIENT_ID, 'delivery-app'),
-    cadastroUrl: texto(env.VITE_IDENTIDADE_CADASTRO_URL, 'https://front-delivery-identidade.pages.dev'),
+    cadastroUrl: texto(env.VITE_IDENTIDADE_CADASTRO_URL, 'https://front-delivery-identidade.pages.dev/cadastro'),
     intervaloAtualizacaoMs: Number.isFinite(intervalo) && intervalo >= 1000 ? intervalo : 5000,
   }
 }

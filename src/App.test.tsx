@@ -11,7 +11,7 @@ describe('início e cabeçalho', () => {
     renderizarApp('/')
     expect(screen.getByRole('heading', { name: 'Entregas Zeppel' })).toBeInTheDocument()
     const criarConta = screen.getAllByRole('link', { name: 'Criar conta' })
-    expect(criarConta[0]).toHaveAttribute('href', 'https://front-delivery-identidade.pages.dev')
+    expect(criarConta[0]).toHaveAttribute('href', 'https://front-delivery-identidade.pages.dev/cadastro')
     expect(screen.getAllByRole('button', { name: 'Entrar' })).toHaveLength(2)
   })
 
@@ -75,6 +75,22 @@ describe('/entrar', () => {
     renderizarApp('/entrar?voltar=/acompanhar/77')
     await waitFor(() => expect(ir).toHaveBeenCalledOnce())
     expect(JSON.parse(sessionStorage.getItem('logistica.oauth')!).voltarPara).toBe('/acompanhar/77')
+  })
+
+  it('com sessão aberta não refaz o login: vai direto para a tela pedida', async () => {
+    const ir = espiarNavegador()
+    simularFetch(() => ({ status: 404, corpo: { erro: true, mensagem: 'x' } }))
+    logarComo('CLIENTE')
+    renderizarApp('/entrar?voltar=/acompanhar/PED-5')
+    expect(await screen.findByDisplayValue('PED-5')).toBeInTheDocument()
+    expect(ir).not.toHaveBeenCalled()
+  })
+
+  it('com sessão e sem voltar, vai para a área do papel', async () => {
+    simularFetch(() => ({ corpo: [] }))
+    logarComo('ADMIN')
+    renderizarApp('/entrar')
+    expect(await screen.findByRole('heading', { name: 'Frota' })).toBeInTheDocument()
   })
 
   it('ignora voltar para outro site', async () => {

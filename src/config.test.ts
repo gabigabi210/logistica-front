@@ -9,7 +9,7 @@ describe('lerConfig', () => {
       despachoUrl: '/api/despacho',
       authUrl: 'https://identidade-auth-staging.onrender.com',
       clientId: 'delivery-app',
-      cadastroUrl: 'https://front-delivery-identidade.pages.dev',
+      cadastroUrl: 'https://front-delivery-identidade.pages.dev/cadastro',
       intervaloAtualizacaoMs: 5000,
     })
   })

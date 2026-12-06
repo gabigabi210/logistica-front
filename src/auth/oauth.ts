@@ -10,6 +10,9 @@ import { aleatorio, gerarChallenge } from './pkce'
  * 3. o front troca o code pelo access token em /v1/oauth/tokens.
  *
  * O user_id é a claim `sub` do token; o front nunca pede o id ao usuário.
+ *
+ * Quem vem do sistema principal entra por /entrar?voltar=<tela>: o mesmo fluxo, e a Identidade
+ * reconhece a sessão (SSO) sem pedir a senha de novo. O token nunca chega pela URL.
  */
 
 export type Sessao = {
@@ -144,40 +147,6 @@ export function renovarSessao(refreshToken: string, cfg: Config = configPadrao):
     new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: cfg.clientId }),
     cfg,
   )
-}
-
-const PARAMETROS_DE_TOKEN = ['access_token', 'token', 'token_type', 'expires_in']
-
-/**
- * Quem vem do sistema principal já logado chega com o token na URL (o sessionStorage não é
- * compartilhado entre sites). Aceita #access_token=..., ?access_token=... ou ?token=... e
- * devolve a URL sem o token, para ele não ficar no histórico nem ser copiado num link.
- */
-export function tokenDaUrl(url: URL): { token: string; urlLimpa: string } | null {
-  const hash = new URLSearchParams(url.hash.replace(/^#/, ''))
-  const busca = new URLSearchParams(url.search)
-  const tokenNoHash = hash.get('access_token')
-  const token = tokenNoHash ?? busca.get('access_token') ?? busca.get('token')
-  if (!token) return null
-
-  for (const nome of PARAMETROS_DE_TOKEN) {
-    hash.delete(nome)
-    busca.delete(nome)
-  }
-  const novaBusca = busca.toString()
-  // Só remonta o fragmento se o token estava nele; um #ancora comum fica como veio.
-  const restoDoHash = hash.toString()
-  const novoHash = tokenNoHash ? (restoDoHash ? `#${restoDoHash}` : '') : url.hash
-  return { token, urlLimpa: `${url.pathname}${novaBusca ? `?${novaBusca}` : ''}${novoHash}` }
-}
-
-/** Sessão vinda do sistema principal, se a URL trouxer um token válido para a delivery-api. */
-export function sessaoDaUrl(): Sessao | null {
-  const achado = tokenDaUrl(new URL(window.location.href))
-  if (!achado) return null
-  window.history.replaceState(window.history.state, '', achado.urlLimpa)
-  const usuario = usuarioDoToken(achado.token)
-  return usuario ? { token: achado.token, usuario } : null
 }
 
 export function salvarSessao(sessao: Sessao | null): void {

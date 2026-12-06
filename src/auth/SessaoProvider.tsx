@@ -4,7 +4,6 @@ import {
   navegador,
   renovarSessao,
   salvarSessao,
-  sessaoDaUrl,
   urlDeLogin,
   type Sessao,
 } from './oauth'
@@ -15,17 +14,8 @@ const ANTECEDENCIA_RENOVACAO_MS = 60_000
 /** Limite do setTimeout do navegador (~24,8 dias). */
 const MAIOR_ESPERA_MS = 2_147_483_647
 
-function sessaoInicial(): Sessao | null {
-  const daUrl = sessaoDaUrl()
-  if (daUrl) {
-    salvarSessao(daUrl)
-    return daUrl
-  }
-  return lerSessaoSalva()
-}
-
 export function SessaoProvider({ children }: { children: ReactNode }) {
-  const [sessao, setSessao] = useState<Sessao | null>(sessaoInicial)
+  const [sessao, setSessao] = useState<Sessao | null>(lerSessaoSalva)
   const [aviso, setAviso] = useState<string | null>(null)
 
   const iniciar = useCallback((nova: Sessao) => {

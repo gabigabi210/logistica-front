@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { lerConfig } from '../config'
 import { criarToken, simularFetch } from '../test/utilitarios'
 import {
@@ -9,8 +9,6 @@ import {
   redirectUri,
   renovarSessao,
   salvarSessao,
-  sessaoDaUrl,
-  tokenDaUrl,
   urlDeLogin,
 } from './oauth'
 import { gerarChallenge } from './pkce'
@@ -134,38 +132,6 @@ describe('renovarSessao', () => {
       refresh_token: 'r1',
       client_id: 'delivery-app',
     })
-  })
-})
-
-describe('token vindo do sistema principal', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'))
-
-  it('lê o token do fragmento ou da query e devolve a URL sem ele', () => {
-    expect(tokenDaUrl(new URL('https://f.teste/acompanhar/7#access_token=abc&token_type=Bearer'))).toEqual({
-      token: 'abc',
-      urlLimpa: '/acompanhar/7',
-    })
-    expect(tokenDaUrl(new URL('https://f.teste/?access_token=def&aba=2'))).toEqual({ token: 'def', urlLimpa: '/?aba=2' })
-    expect(tokenDaUrl(new URL('https://f.teste/x?token=ghi#secao'))).toEqual({ token: 'ghi', urlLimpa: '/x#secao' })
-    expect(tokenDaUrl(new URL('https://f.teste/x?pedido=1'))).toBeNull()
-  })
-
-  it('cria a sessão e apaga o token da barra de endereço', () => {
-    const token = criarToken({ sub: 'conta-5', role: 'LOJA' })
-    window.history.replaceState(null, '', `/acompanhar?token=${token}`)
-    expect(sessaoDaUrl()).toEqual({ token, usuario: expect.objectContaining({ id: 'conta-5', papel: 'LOJA' }) })
-    expect(window.location.search).toBe('')
-    expect(window.location.pathname).toBe('/acompanhar')
-  })
-
-  it('não cria sessão com token inválido, mas apaga ele da URL', () => {
-    window.history.replaceState(null, '', '/#access_token=lixo')
-    expect(sessaoDaUrl()).toBeNull()
-    expect(window.location.hash).toBe('')
-  })
-
-  it('sem token na URL, não faz nada', () => {
-    expect(sessaoDaUrl()).toBeNull()
   })
 })
 

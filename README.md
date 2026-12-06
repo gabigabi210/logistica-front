@@ -19,15 +19,19 @@ O front **nunca pede o `user_id`**: ele vem do próprio token.
   Code com PKCE, `client_id=delivery-app`). Depois do login a Identidade devolve o navegador para
   `/oauth/callback`, e o front troca o `code` pelo token em `/v1/oauth/tokens`. Em seguida o
   usuário volta para a tela de onde saiu.
-- **Criar conta**: leva ao front da Identidade (`VITE_IDENTIDADE_CADASTRO_URL`). O usuário
-  fica lá depois do cadastro.
-- **Vindo do sistema principal já logado**: o sistema principal manda o usuário para cá com o
-  token na URL. O formato preferido é o fragmento, que não vai para servidores nem logs:
-  `https://<front>/acompanhar/<pedido>#access_token=<token>`. Também são aceitos
-  `?access_token=` e `?token=`. O front confere o token (`aud=delivery-api`, `exp`, `sub`,
-  `role`), guarda a sessão e **apaga o token da barra de endereço**. Outra opção é mandar para
-  `/entrar?voltar=/acompanhar/<pedido>`, que abre a tela de login da Identidade sem precisar
-  clicar em "Entrar" e, depois do login, volta para aquela tela.
+- **Criar conta**: leva à tela de cadastro da Identidade
+  (`https://front-delivery-identidade.pages.dev/cadastro`). O usuário fica lá depois do cadastro.
+- **Vindo do sistema principal já logado**: o front da Identidade abre
+  `https://logistica-front.onrender.com/entrar?voltar=<tela>` por navegação normal, por exemplo
+  `/entrar?voltar=/acompanhar/PED-1`. Esse é o mesmo padrão do Catálogo, combinado com a
+  Identidade.
+  - Sem sessão aqui, o `/entrar` começa o login (Authorization Code + PKCE) sem clique. A
+    Identidade reconhece a sessão SSO e devolve o código sem pedir a senha de novo.
+  - Com sessão aqui, o `/entrar` só abre a tela pedida.
+  - A Logística recebe **os próprios tokens** na troca do código. O token da Identidade nunca
+    passa pela URL, e um token colado na URL é ignorado.
+  - O `voltar` só aceita caminhos deste front; um endereço de outro site é trocado pela tela
+    inicial.
 - Do token o front usa `sub` (id da conta, o mesmo do Perfis e da Frota) e `role`:
   ENTREGADOR → `/entregador`, ADMIN → `/admin`, CLIENTE e LOJA → `/acompanhar`.
 - A sessão fica no `sessionStorage`, ou seja, só naquela aba. O token vale 25 min. Se a
@@ -86,7 +90,7 @@ entram no build.
 | `VITE_DESPACHO_URL` | `/api/despacho` | URL do Despacho |
 | `VITE_IDENTIDADE_AUTH_URL` | `https://identidade-auth-staging.onrender.com` | Login (OAuth) |
 | `VITE_IDENTIDADE_CLIENT_ID` | `delivery-app` | Cliente OAuth cadastrado na Identidade |
-| `VITE_IDENTIDADE_CADASTRO_URL` | `https://front-delivery-identidade.pages.dev` | Destino do botão "Criar conta" |
+| `VITE_IDENTIDADE_CADASTRO_URL` | `https://front-delivery-identidade.pages.dev/cadastro` | Destino do botão "Criar conta" |
 | `VITE_INTERVALO_ATUALIZACAO_MS` | `5000` | Intervalo de atualização das telas de entrega |
 
 Nenhum segredo vai no front: tudo que está aqui é público por natureza. O segredo M2M fica só
@@ -106,13 +110,13 @@ npm run test:cov
 npm run build
 ```
 
-- 101 testes (Vitest + Testing Library) cobrem PKCE (com o vetor da RFC 7636), troca do code,
-  `state` inválido, token vindo pela URL, renovação e expiração da sessão, as três telas e os
-  erros dos serviços.
+- 99 testes (Vitest + Testing Library) cobrem PKCE (com o vetor da RFC 7636), troca do code,
+  `state` inválido, a entrada `/entrar` com e sem sessão, token na URL ignorado, renovação e
+  expiração da sessão, as três telas e os erros dos serviços.
 - A cobertura mínima é **75%** em linhas, instruções, funções e ramos (`vite.config.ts`). Hoje
   está em ~99% das linhas e ~95% dos ramos.
 - O CI (`.github/workflows/ci.yml`) roda lint, testes com cobertura e build em cada push na
-  `main` e em cada pull request, e guarda o relatório de cobertura.
+  `main` ou na `master` e em cada pull request, e guarda o relatório de cobertura.
 
 ## Deploy no Render
 
@@ -125,21 +129,17 @@ O `render.yaml` cria o site estático `logistica-front`. É gratuito e não dorm
    um sufixo), corrija as `VITE_*` no `render.yaml` ou no painel e faça um novo deploy. Corrija
    também o `CORS_ORIGENS` dos serviços.
 
-### O que a Identidade precisa liberar para o login funcionar no Render
+### Combinado com a Identidade (06/12/2026)
 
-Até isso ser feito, o login em produção mostra "Cliente ou endereço de retorno inválido". Já em
-`http://localhost:5173` o login funciona hoje.
+- O cliente OAuth `delivery-app` aceita `https://logistica-front.onrender.com/oauth/callback`
+  e `http://localhost:5173/oauth/callback`. Qualquer outro endereço de retorno é recusado.
+- O CORS de `POST /v1/oauth/tokens` libera `https://logistica-front.onrender.com` e
+  `http://localhost:5173`.
+- Cadastro: `https://front-delivery-identidade.pages.dev/cadastro`.
+- Entrada a partir do sistema principal: `/entrar?voltar=<tela>`, com SSO, sem token na URL.
 
-> Olá, Equipe 1! O front da Logística vai ficar em `https://logistica-front.onrender.com`.
-> Vocês podem, no cliente OAuth `delivery-app`:
-> 1. aceitar o redirect_uri `https://logistica-front.onrender.com/oauth/callback`;
-> 2. liberar CORS para a origem `https://logistica-front.onrender.com` em
->    `POST /v1/oauth/tokens` (a troca do code é feita pelo navegador);
-> 3. confirmar o endereço da tela de cadastro (hoje o botão "Criar conta" leva para
->    `https://front-delivery-identidade.pages.dev`);
-> 4. confirmar como o sistema principal vai mandar o usuário logado para cá. Aceitamos
->    `#access_token=<token>` (preferido), `?access_token=` ou `?token=`, ou um link para
->    `/entrar?voltar=<tela>`.
+Se o front ganhar outro endereço no Render, a Identidade precisa liberar o novo redirect_uri e o
+CORS de novo.
 
 ## Estrutura
 

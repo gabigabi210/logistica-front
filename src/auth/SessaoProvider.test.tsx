@@ -55,14 +55,11 @@ describe('SessaoProvider', () => {
     }
   })
 
-  it('aceita o token vindo do sistema principal na URL', () => {
-    const token = criarToken({ role: 'ADMIN', sub: 'adm-1' })
-    simularFetch(() => ({ corpo: [] }))
-    window.history.replaceState(null, '', `/#access_token=${token}`)
+  it('ignora token colado na URL: sessão só nasce do login com PKCE', () => {
+    window.history.replaceState(null, '', `/?token=${criarToken({ role: 'ADMIN' })}#access_token=${criarToken({ role: 'ADMIN' })}`)
     renderizarApp('/admin')
-    expect(screen.getByRole('heading', { name: 'Frota' })).toBeInTheDocument()
-    expect(window.location.hash).toBe('')
-    expect(JSON.parse(sessionStorage.getItem('logistica.sessao')!).token).toBe(token)
+    expect(screen.getByRole('heading', { name: 'Entre para continuar' })).toBeInTheDocument()
+    expect(sessionStorage.getItem('logistica.sessao')).toBeNull()
     window.history.replaceState(null, '', '/')
   })
 
