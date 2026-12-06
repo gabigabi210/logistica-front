@@ -1,0 +1,45 @@
+# Deploy do front da Logística no Render como site estático (gratuito, não dorme).
+# Como usar: Render > New > Blueprint > escolha este repositório. Passo a passo no README.
+#
+# As variáveis VITE_* entram no build: depois de mudar uma, faça um novo deploy.
+services:
+  - type: web
+    name: logistica-front
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    # O React Router cuida das rotas: qualquer caminho serve o index.html
+    # (inclusive /oauth/callback, para onde a Identidade devolve o login).
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # URLs públicas dos serviços (render.yaml do repositório IS_delivery_logistica).
+      # Se o Render der outro endereço a eles, corrija aqui.
+      - key: VITE_FROTA_URL
+        value: https://logistica-frota.onrender.com
+      - key: VITE_TRACKING_URL
+        value: https://logistica-tracking.onrender.com
+      - key: VITE_DESPACHO_URL
+        value: https://logistica-despacho.onrender.com
+      # Identidade (Equipe 1). O client_id precisa aceitar
+      # https://logistica-front.onrender.com/oauth/callback como redirect_uri (veja o README).
+      - key: VITE_IDENTIDADE_AUTH_URL
+        value: https://identidade-auth-staging.onrender.com
+      - key: VITE_IDENTIDADE_CLIENT_ID
+        value: delivery-app
+      - key: VITE_IDENTIDADE_CADASTRO_URL
+        value: https://front-delivery-identidade.pages.dev
