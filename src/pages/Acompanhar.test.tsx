@@ -86,6 +86,15 @@ describe('acompanhar pedido', () => {
         await vi.advanceTimersByTimeAsync(5000)
       })
       expect(await screen.findByRole('heading', { name: 'Pedido entregue' })).toBeInTheDocument()
+      // Entrega concluída: as três etapas ficam feitas (✓ verde), nenhuma como "atual", e a barra fica verde
+      const etapas = screen.getByRole('list', { name: 'Andamento do pedido' }).querySelectorAll('li')
+      expect(etapas).toHaveLength(3)
+      etapas.forEach((etapa) => {
+        expect(etapa).toHaveClass('etapa--feita')
+        expect(etapa).not.toHaveAttribute('aria-current')
+        expect(etapa).toHaveTextContent('✓')
+      })
+      expect(screen.getByRole('progressbar')).toHaveClass('barra--concluida')
       const antes = chamadas.length
       await act(async () => {
         await vi.advanceTimersByTimeAsync(20_000)

@@ -100,11 +100,13 @@ button, input, select { font: inherit; color: inherit; }
 .etapa--atual .etapa__marca { background: var(--marca); color: #fff; }
 .barra { height: 10px; background: #efecea; border-radius: 999px; overflow: hidden; margin: 8px 0 16px; }
 .barra span { display: block; height: 100%; background: var(--marca); border-radius: 999px; transition: width .6s ease; }
+.barra--concluida span { background: var(--ok); }
 .eta { display: flex; flex-direction: column; align-items: flex-end; font-size: 28px; font-weight: 800; color: var(--marca-escura); line-height: 1; }
 .eta small { font-size: 13px; color: var(--mudo); font-weight: 600; margin-top: 4px; }
 .dados { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 12px 0 0; }
 .dados dt { color: var(--mudo); font-size: 13px; }
-.dados dd { margin: 0; font-weight: 700; }
+.dados > div { min-width: 0; }
+.dados dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 
 /* formulários */
 .busca { display: flex; gap: 10px; flex-wrap: wrap; }

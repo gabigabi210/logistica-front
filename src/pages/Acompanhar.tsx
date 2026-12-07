@@ -109,12 +109,17 @@ export function Acompanhar() {
           {rastreio.status === 'cancelado' ? (
             <p className="erro">Esta entrega foi cancelada. Fale com a loja para saber mais.</p>
           ) : (
-            <Etapas etapas={ETAPAS} atual={INDICE_ETAPA[rastreio.statusPedido]} rotulo="Andamento do pedido" />
+            <Etapas
+              etapas={ETAPAS}
+              atual={INDICE_ETAPA[rastreio.statusPedido]}
+              concluido={rastreio.status === 'entregue'}
+              rotulo="Andamento do pedido"
+            />
           )}
 
           {rastreio.status !== 'cancelado' ? (
             <div
-              className="barra"
+              className={rastreio.status === 'entregue' ? 'barra barra--concluida' : 'barra'}
               role="progressbar"
               aria-label="Progresso da entrega"
               aria-valuemin={0}
