@@ -39,9 +39,14 @@ O front **nunca pede o `user_id`**: ele vem do próprio token.
   a sessão e avisa. Um **401 da Frota** também encerra a sessão.
 - O front só lê as claims para montar as telas. Quem **confere** o token é a Frota, no RBAC da
   Identidade: ADMIN pode tudo; ENTREGADOR só vê o próprio cadastro; CLIENTE e LOJA recebem 403.
-- O token **só vai para a Frota**. Despacho e Tracking não conferem token. Além disso, o Despacho
-  repassa o token que recebe para a Frota ao montar o rastreio: com o token de um CLIENTE a Frota
-  recusaria (403) e o nome do entregador sumiria do acompanhamento.
+- Para onde o token vai:
+  - **Frota**: em todas as chamadas.
+  - **Tracking**: quando o entregador manda a posição. O Tracking confere o token no RBAC e só
+    aceita ENTREGADOR.
+  - **Despacho**, no acompanhamento: o Despacho não confere o token, só o repassa ao Tracking
+    para buscar a última posição (CLIENTE, LOJA e ADMIN podem ver). A Frota recebe a chamada do
+    Despacho sem token, então o nome do entregador aparece para o cliente.
+  - As outras chamadas ao Despacho (entrega atual, avançar status) vão sem token.
 
 ## Rodar no computador
 
@@ -154,8 +159,8 @@ src/
 
 ## Limitações conhecidas (backend)
 
-- Despacho e Tracking não conferem token: quem souber o id de um despacho pode mudar o status
-  dele ou enviar posições. Hoje só a Frota aplica o RBAC.
+- O Despacho não confere token: quem souber o id de um despacho pode mudar o status dele. Frota
+  e Tracking aplicam o RBAC da Identidade.
 - O acompanhamento é pelo número do pedido. O Despacho não confere se o pedido é do cliente
   logado.
 - O nome do entregador vem do Perfis. Se o perfil tiver o e-mail no lugar do nome, é isso que

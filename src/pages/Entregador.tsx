@@ -131,7 +131,7 @@ export function Entregador() {
     setRecado(null)
     try {
       const ponto = await posicaoAtual()
-      await tracking.enviarLocalizacao(atual.id, ponto.latitude, ponto.longitude)
+      await tracking.enviarLocalizacao(atual.id, ponto.latitude, ponto.longitude, token)
       setUltimaPosicao(new Date())
     } catch (e) {
       setRecado({ tipo: 'erro', texto: e instanceof ErroApi ? tratarErro(e) : (e as Error).message })
@@ -156,7 +156,7 @@ export function Entregador() {
         simulador.current = undefined
       }
       setSimulacao(terminou ? null : { enviados: proximo, total: pontos.length })
-      tracking.enviarLocalizacao(atual.id, ponto.latitude, ponto.longitude).then(
+      tracking.enviarLocalizacao(atual.id, ponto.latitude, ponto.longitude, token).then(
         () => setUltimaPosicao(new Date()),
         (e: unknown) => {
           pararSimulacao()

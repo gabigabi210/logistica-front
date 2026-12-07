@@ -146,6 +146,7 @@ describe('área do entregador', () => {
     const envio = chamadas.find((c) => c.url.includes('/localizacoes'))!
     expect(envio.url).toBe('/api/tracking/api/v1/entregas/desp-1/localizacoes')
     expect(envio.corpo).toEqual({ latitude: -8.1, longitude: -34.2 })
+    expect(envio.headers.Authorization).toMatch(/^Bearer /)
   })
 
   it('explica quando não dá para pegar a localização', async () => {
@@ -196,9 +197,12 @@ describe('área do entregador', () => {
         await vi.advanceTimersByTimeAsync(2000 * 8)
       })
       expect(await screen.findByRole('button', { name: 'Simular trajeto' })).toBeInTheDocument()
-      const pontos = chamadas.filter((c) => c.url.includes('/localizacoes')).map((c) => c.corpo)
+      const envios = chamadas.filter((c) => c.url.includes('/localizacoes'))
+      const pontos = envios.map((c) => c.corpo)
       expect(pontos).toHaveLength(8)
       expect(pontos[7]).toEqual({ latitude: -8.8, longitude: -34.8 })
+      // O Tracking exige o token do entregador em cada posição
+      expect(envios.every((c) => /^Bearer /.test(c.headers.Authorization ?? ''))).toBe(true)
     } finally {
       vi.useRealTimers()
     }

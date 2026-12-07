@@ -40,7 +40,7 @@ describe('acompanhar pedido', () => {
     expect(screen.getByRole('list', { name: 'Andamento do pedido' })).toHaveTextContent('Saiu para entrega')
     expect(screen.getByRole('link', { name: 'Ver no mapa' })).toHaveAttribute('href', expect.stringContaining('mlat=-8.05000'))
     expect(chamadas[0].url).toBe('/api/despacho/api/v1/despachos/rastreio?pedido_id=PED-1')
-    expect(chamadas[0].headers.Authorization).toBeUndefined()
+    expect(chamadas[0].headers.Authorization).toMatch(/^Bearer /)
   })
 
   it('pedido que não existe', async () => {

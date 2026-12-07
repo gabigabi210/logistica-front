@@ -42,8 +42,8 @@ export type PassoEntregador = 'coletado' | 'em_rota' | 'entregue'
 const base = () => `${config.despachoUrl}/api/v1/despachos`
 
 /**
- * Despacho. Ele não confere token, e o que recebe no rastreio repassa para a Frota: o token de
- * um CLIENTE seria recusado lá e o nome do entregador sumiria. Por isso o front não o envia.
+ * Despacho. Ele não confere token. No rastreio, repassa o token recebido só para o Tracking, que
+ * exige CLIENTE, LOJA ou ADMIN para mostrar a última posição; a Frota é chamada sem ele.
  */
 export const despacho = {
   /** Entrega em andamento do entregador, ou null se ele está livre. */
@@ -56,8 +56,8 @@ export const despacho = {
     }
   },
 
-  rastrear: (pedidoId: string) =>
-    requisitar<Rastreio>(`${base()}/rastreio?pedido_id=${encodeURIComponent(pedidoId)}`),
+  rastrear: (pedidoId: string, token: string) =>
+    requisitar<Rastreio>(`${base()}/rastreio?pedido_id=${encodeURIComponent(pedidoId)}`, { token }),
 
   avancar: (id: string, status: PassoEntregador) =>
     requisitar<Despacho>(`${base()}/${encodeURIComponent(id)}/status`, { metodo: 'PATCH', corpo: { status } }),

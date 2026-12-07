@@ -42,9 +42,11 @@ describe('Despacho', () => {
 
   it('rastreio e avanço de status', async () => {
     const chamadas = simularFetch(() => ({ corpo: {} }))
-    await despacho.rastrear('PED 1')
+    await despacho.rastrear('PED 1', 't')
     await despacho.avancar('d1', 'coletado')
     expect(chamadas[0].url).toBe('/api/despacho/api/v1/despachos/rastreio?pedido_id=PED%201')
+    expect(chamadas[0].headers.Authorization).toBe('Bearer t')
+    expect(chamadas[1].headers.Authorization).toBeUndefined()
     expect(chamadas[1]).toMatchObject({
       metodo: 'PATCH',
       url: '/api/despacho/api/v1/despachos/d1/status',
@@ -54,9 +56,10 @@ describe('Despacho', () => {
 })
 
 describe('Tracking', () => {
-  it('envia a posição sem horário (o servidor marca)', async () => {
+  it('envia a posição com o token do entregador e sem horário (o servidor marca)', async () => {
     const chamadas = simularFetch(() => ({ status: 201, corpo: {} }))
-    await tracking.enviarLocalizacao('d1', -8.05, -34.9)
+    await tracking.enviarLocalizacao('d1', -8.05, -34.9, 't')
+    expect(chamadas[0].headers.Authorization).toBe('Bearer t')
     expect(chamadas[0]).toMatchObject({
       metodo: 'POST',
       url: '/api/tracking/api/v1/entregas/d1/localizacoes',

@@ -2,7 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { despacho, type Rastreio, type StatusDespacho, type StatusPedido } from '../api/despacho'
 import { ErroApi } from '../api/http'
-import { useTratarErro } from '../auth/sessao'
+import { useSessaoAtiva, useTratarErro } from '../auth/sessao'
 import { Etapas } from '../components/Etapas'
 import { config } from '../config'
 import { distancia, hora, linkDoMapa } from '../formatos'
@@ -27,6 +27,7 @@ export function Acompanhar() {
   const { pedidoId } = useParams()
   const navegar = useNavigate()
   const tratarErro = useTratarErro()
+  const { token } = useSessaoAtiva()
   const [rastreio, setRastreio] = useState<Rastreio | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [atualizadoEm, setAtualizadoEm] = useState<Date | null>(null)
@@ -43,7 +44,8 @@ export function Acompanhar() {
   const carregar = useCallback(async () => {
     if (!pedidoId) return
     try {
-      setRastreio(await despacho.rastrear(pedidoId))
+      // O token vai para o Despacho repassar ao Tracking (última posição do entregador)
+      setRastreio(await despacho.rastrear(pedidoId, token))
       setErro(null)
       setAtualizadoEm(new Date())
     } catch (e) {
@@ -54,7 +56,7 @@ export function Acompanhar() {
           : tratarErro(e),
       )
     }
-  }, [pedidoId, tratarErro])
+  }, [pedidoId, token, tratarErro])
 
   const terminou = rastreio != null && FINAIS.includes(rastreio.status)
   useAtualizacaoPeriodica(carregar, config.intervaloAtualizacaoMs, Boolean(pedidoId) && !terminou)

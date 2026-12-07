@@ -9,11 +9,15 @@ export type Localizacao = {
   registradoEm: string
 }
 
-/** Tracking: guarda as posições do entregador; a hora é a do servidor. */
+/**
+ * Tracking: guarda as posições do entregador; a hora é a do servidor. Exige o token do
+ * ENTREGADOR (validado no RBAC da Identidade).
+ */
 export const tracking = {
-  enviarLocalizacao: (despachoId: string, latitude: number, longitude: number) =>
+  enviarLocalizacao: (despachoId: string, latitude: number, longitude: number, token: string) =>
     requisitar<Localizacao>(`${config.trackingUrl}/api/v1/entregas/${encodeURIComponent(despachoId)}/localizacoes`, {
       metodo: 'POST',
       corpo: { latitude, longitude },
+      token,
     }),
 }
